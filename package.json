@@ -102,5 +102,11 @@
     "repository": {
         "type": "git",
         "url": "https://github.com/kcl-lang/vscode-kcl"
+    },
+    "overrides": {
+        "jackspeak": "4.2.3"
+    },
+    "resolutions": {
+        "jackspeak": "4.2.3"
     }
 }
