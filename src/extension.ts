@@ -10,10 +10,14 @@ import { kclCompletionItems } from './kclCompletions';
 
 import {
 	Executable,
+	InlayHintRequest,
 	LanguageClient,
 	LanguageClientOptions,
 	ServerOptions,
+	State,
 } from 'vscode-languageclient/node';
+
+const lineDecoratorsSetting = 'kcl.lineDecorators.enabled';
 
 let client: LanguageClient | undefined;
 let starting: Promise<void> | undefined;
@@ -37,11 +41,16 @@ export async function activate(context: vscode.ExtensionContext) {
 	console.log('KCL: Restart Language Server command registered');
 
 	context.subscriptions.push(autoCompletionProvider);
-    context.subscriptions.push(restartLanguageServerCommand);
+	context.subscriptions.push(restartLanguageServerCommand);
 	registerEmbeddedKcl(context, {
 		getClient: () => client,
 		ensureClient: ensureLanguageServer,
 	});
+	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
+		if (event.affectsConfiguration(lineDecoratorsSetting)) {
+			refreshLineDecorators();
+		}
+	}));
 	context.subscriptions.push(vscode.workspace.onDidOpenTextDocument(document => {
 		if ((document.languageId === 'KCL' || document.languageId === 'MOD') && !isEmbeddedVirtualUri(document.uri)) {
 			void ensureLanguageServer(true);
@@ -118,12 +127,38 @@ async function startLanguageServerWith(language_server_path: string): Promise<vo
 			handleDiagnostics: (uri, diagnostics, next) => {
 				redirectEmbeddedDiagnostics(uri, diagnostics, next);
 			},
+			provideInlayHints: (document, viewPort, token, next) => {
+				if (!lineDecoratorsEnabled(document)) {
+					return [];
+				}
+				return next(document, viewPort, token);
+			},
 		},
 	};
 
 	client = new LanguageClient(install.KCL_LANGUAGE_SERVER, "kcl language server", serverOptions, clientOptions);
 	await client.start();
 	install.outputMsg(`${install.KCL_LANGUAGE_SERVER} started!`);
+}
+
+function lineDecoratorsEnabled(document: vscode.TextDocument): boolean {
+	return vscode.workspace.getConfiguration(undefined, document).get<boolean>(lineDecoratorsSetting, true);
+}
+
+function refreshLineDecorators(): void {
+	if (!client || client.state !== State.Running) {
+		return;
+	}
+	const feature = client.getFeature(InlayHintRequest.method);
+	const refreshed = new Set<ReturnType<typeof feature.getProvider>>();
+	for (const editor of vscode.window.visibleTextEditors) {
+		const provider = feature.getProvider(editor.document);
+		if (!provider || refreshed.has(provider)) {
+			continue;
+		}
+		refreshed.add(provider);
+		provider.onDidChangeInlayHints.fire();
+	}
 }
 
 function restartLanguageServer() {
