@@ -4,6 +4,7 @@
 
 import * as vscode from 'vscode';
 import * as install from './install';
+import { registerKclTestRunner } from './kclTest';
 import { registerKclPreview } from './preview/previewController';
 
 import {
@@ -42,6 +43,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 	context.subscriptions.push(autoCompletionProvider);
 	context.subscriptions.push(restartLanguageServerCommand);
+	registerKclTestRunner(context);
 	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
 		if (event.affectsConfiguration(lineDecoratorsSetting)) {
 			refreshLineDecorators();

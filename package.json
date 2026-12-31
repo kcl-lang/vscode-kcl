@@ -18,7 +18,9 @@
         "onCommand:kcl.openPreview",
         "onCommand:kcl.openPreviewToSide",
         "onCommand:kcl.previewUnavailable",
-        "onCommand:kcl.previewToSideUnavailable"
+        "onCommand:kcl.previewToSideUnavailable",
+        "onCommand:kcl.runTest",
+        "onCommand:kcl.runTestsInFile"
     ],
     "main": "./out/extension.js",
     "scripts": {
@@ -70,6 +72,14 @@
                 "command": "kcl.previewToSideUnavailable",
                 "title": "KCL: Open Preview to the Side — fix errors first",
                 "icon": "$(warning)"
+            },
+            {
+                "command": "kcl.runTest",
+                "title": "KCL: Run Test"
+            },
+            {
+                "command": "kcl.runTestsInFile",
+                "title": "KCL: Run Tests in File"
             }
         ],
         "keybindings": [
@@ -127,6 +137,26 @@
                 {
                     "command": "kcl.previewToSideUnavailable",
                     "when": "editorLangId == KCL && kcl.previewHasErrors"
+                },
+                {
+                    "command": "kcl.runTest",
+                    "when": "editorLangId == KCL && resourceFilename =~ /^[^_].*_test\\.k$/"
+                },
+                {
+                    "command": "kcl.runTestsInFile",
+                    "when": "editorLangId == KCL && resourceFilename =~ /^[^_].*_test\\.k$/"
+                }
+            ],
+            "editor/context": [
+                {
+                    "command": "kcl.runTest",
+                    "when": "editorLangId == KCL && resourceFilename =~ /^[^_].*_test\\.k$/",
+                    "group": "navigation@20"
+                },
+                {
+                    "command": "kcl.runTestsInFile",
+                    "when": "editorLangId == KCL && resourceFilename =~ /^[^_].*_test\\.k$/",
+                    "group": "navigation@21"
                 }
             ]
         },

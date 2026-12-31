@@ -33,8 +33,9 @@ This extension provides some coding assistance, including the following features
   - Right-click the editor tab and choose **KCL: Data Preview**
   - When the configuration has errors, those actions stay visible and explain that the code needs to be fixed. The shortcuts still open the panel with that warning.
   - Preview uses the `kcl` CLI. A single file updates as you type; a stack preview uses the saved files.
+- **Run tests:** In a `*_test.k` file, right-click a `test_*` lambda and choose **KCL: Run Test**. The command runs that test with `kcl test`. The language server's run-test code lens uses the same command.
 
-Other useful features such as refactoring and testing are in development.
+Other useful features such as refactoring are in development.
 
 ## Dependencies
 
