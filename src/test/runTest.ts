@@ -13,10 +13,10 @@ async function main() {
 		const extensionTestsPath = path.resolve(__dirname, './suite/index');
 
 		// Download VS Code, unzip it and run the integration test.
-		// 1.109 is the last stable release whose macOS app still contains
-		// Contents/MacOS/Electron. Later builds renamed that binary to Code,
-		// which @vscode/test-electron 2.3.8 cannot launch.
-		await runTests({ extensionDevelopmentPath, extensionTestsPath, version: '1.109.0' });
+		// Pin below 1.110. Later macOS builds renamed Contents/MacOS/Electron to
+		// Code and removed the compatibility symlink. @vscode/test-electron 2.x
+		// still launches the old name, so "stable" fails CI with ENOENT.
+		await runTests({ extensionDevelopmentPath, extensionTestsPath, version: '1.109.2' });
 	} catch (err) {
 		console.error('Failed to run tests');
 		process.exit(1);
