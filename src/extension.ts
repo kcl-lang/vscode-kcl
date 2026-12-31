@@ -7,6 +7,7 @@ import * as install from './install';
 import { findEmbeddedKclRegions } from './embeddedKcl';
 import { disposeEmbeddedKcl, isEmbeddedVirtualUri, redirectEmbeddedDiagnostics, registerEmbeddedKcl } from './embeddedKclEditor';
 import { kclCompletionItems } from './kclCompletions';
+import { registerKclTestRunner } from './kclTest';
 import { registerKclPreview } from './preview/previewController';
 
 import {
@@ -50,6 +51,7 @@ export async function activate(context: vscode.ExtensionContext) {
 		getClient: () => client,
 		ensureClient: ensureLanguageServer,
 	});
+	registerKclTestRunner(context);
 	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
 		if (event.affectsConfiguration(lineDecoratorsSetting)) {
 			refreshLineDecorators();
