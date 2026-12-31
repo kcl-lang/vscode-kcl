@@ -7,6 +7,7 @@ import * as install from './install';
 import { findEmbeddedKclRegions } from './embeddedKcl';
 import { disposeEmbeddedKcl, isEmbeddedVirtualUri, redirectEmbeddedDiagnostics, registerEmbeddedKcl } from './embeddedKclEditor';
 import { kclCompletionItems } from './kclCompletions';
+import { registerKclPreview } from './preview/previewController';
 
 import {
 	Executable,
@@ -24,6 +25,9 @@ let starting: Promise<void> | undefined;
 
 export async function activate(context: vscode.ExtensionContext) {
 	console.log('KCL extension activated');
+	// Register preview before the language-server prompt so the command is usable
+	// even when the language server is not installed yet.
+	registerKclPreview(context);
 	const autoCompletionProvider = vscode.languages.registerCompletionItemProvider('KCL', {
 		provideCompletionItems() {
 			return kclCompletionItems();
