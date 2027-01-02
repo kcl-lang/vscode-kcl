@@ -27,8 +27,40 @@ This extension provides some coding assistance, including the following features
   ![Hover](https://kcl-lang.io/assets/images/Hover-339697d17ca0d4f167b1b1a904c9f1aa.gif)
 - **Diagnostics:** Warnings and errors in KCL file.
   ![Diagnostics](https://kcl-lang.io/assets/images/Diagnostics-716fc3b938a94e4db2cbafaad4f4174d.gif)
+- **Data Preview:** Run the current KCL file, or the stack around it (`kcl.yaml` or `kcl.mod`), and show the YAML in an editor panel.
+  - `KCL: Data Preview` (`Shift+Ctrl+V`, `Shift+Cmd+V` on macOS)
+  - `KCL: Open Preview to the Side` (`Ctrl+K V`, `Cmd+K V` on macOS), also on the editor toolbar
+  - Right-click the editor tab and choose **KCL: Data Preview**
+  - When the configuration has errors, those actions stay visible and explain that the code needs to be fixed. The shortcuts still open the panel with that warning.
+  - Preview uses the `kcl` CLI. A single file updates as you type; a stack preview uses the saved files.
+- **Run tests:** In a `*_test.k` file, right-click a `test_*` lambda and choose **KCL: Run Test**. The command runs that test with `kcl test`. The language server's run-test code lens uses the same command.
 
-Other useful features such as refactoring and testing are in development.
+Other useful features such as refactoring are in development.
+
+## Embedded KCL in YAML
+
+KCL is often embedded in a YAML block scalar, for example the `source` field of a Crossplane [`KCLInput`](https://github.com/crossplane-contrib/function-kcl). The extension highlights that KCL and, when `kcl-language-server` is installed, provides completion, hover, go to definition, and diagnostics for it.
+
+A `source` block under `kind: KCLInput` is recognized automatically:
+
+```yaml
+apiVersion: krm.kcl.dev/v1alpha1
+kind: KCLInput
+spec:
+  source: |
+    oxr = option("params").oxr
+    items = [oxr]
+```
+
+Any other YAML block scalar can opt in by putting a `# kcl` comment on its header line. This is the same marker used by YAML embedded-language extensions:
+
+```yaml
+script: | # kcl
+  schema Name:
+    name: str
+```
+
+Literal (`|`) and folded (`>`) blocks are recognized, including chomping (`-`, `+`) and an explicit indentation indicator. The language server checks the embedded program as its own KCL file, so an import that depends on a `kcl.mod` next to the YAML file may not resolve.
 
 ## Dependencies
 
